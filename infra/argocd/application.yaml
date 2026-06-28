@@ -10,7 +10,7 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/GITHUB_USERNAME/devops-learning-gitops
+    repoURL: https://github.com/binhcandev/devops-gitops
     targetRevision: HEAD
     path: apps/devops-app
 
