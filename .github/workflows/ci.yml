@@ -82,14 +82,14 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
-            -t ghcr.io/${{ github.repository_owner }}/devops-learning:${{ env.IMAGE_TAG }} \
-            -t ghcr.io/${{ github.repository_owner }}/devops-learning:latest \
+            -t ghcr.io/${{ github.repository_owner }}/devops-infra:${{ env.IMAGE_TAG }} \
+            -t ghcr.io/${{ github.repository_owner }}/devops-infra:latest \
             .
 
       - name: Push Docker image
         run: |
-          docker push ghcr.io/${{ github.repository_owner }}/devops-learning:${{ env.IMAGE_TAG }}
-          docker push ghcr.io/${{ github.repository_owner }}/devops-learning:latest
+          docker push ghcr.io/${{ github.repository_owner }}/devops-infra:${{ env.IMAGE_TAG }}
+          docker push ghcr.io/${{ github.repository_owner }}/devops-infra:latest
 
   update-gitops:
     name: Update GitOps Repository
@@ -102,7 +102,7 @@ jobs:
       - name: Checkout GitOps repository
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/devops-learning-gitops
+          repository: ${{ github.repository_owner }}/devops-gitops
           token: ${{ secrets.GITOPS_REPO_TOKEN }}
 
       - name: Install yq
