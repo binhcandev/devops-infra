@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+data:
+  # Disable TLS on argocd-server so the UI is accessible via plain HTTP locally.
+  # In production this should be removed and TLS should be terminated at the ingress.
+  server.insecure: "true"

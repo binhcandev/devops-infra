@@ -1,0 +1,95 @@
+controller:
+  # JCasC - Jenkins Configuration as Code
+  JCasC:
+    defaultConfig: true
+    configScripts:
+      welcome-message: |
+        jenkins:
+          systemMessage: "DevOps Learning - Jenkins CI/CD"
+      credentials: |
+        credentials:
+          system:
+            domainCredentials:
+              - credentials:
+                  - usernamePassword:
+                      scope: GLOBAL
+                      id: "ghcr-credentials"
+                      username: "GITHUB_USERNAME"
+                      password: "${GHCR_TOKEN}"
+                      description: "GHCR credentials"
+                  - string:
+                      scope: GLOBAL
+                      id: "gitops-token"
+                      secret: "${GITOPS_TOKEN}"
+                      description: "GitOps repo token"
+      jobs: |
+        jobs:
+          - script: |
+              pipelineJob('devops-learning-pipeline') {
+                definition {
+                  cpsScm {
+                    scm {
+                      git {
+                        remote { url('https://github.com/GITHUB_USERNAME/devops-learning.git') }
+                        branch('*/main')
+                      }
+                    }
+                    scriptPath('Jenkinsfile')
+                  }
+                }
+                triggers {
+                  githubPush()
+                }
+              }
+
+  installPlugins:
+    - kubernetes:4295.v7fa_01b_309c95
+    - workflow-aggregator:600.vb_57cdd26fdd7
+    - git:5.7.0
+    - github:1.40.0
+    - docker-workflow:580.vc0c340686b_54
+    - credentials-binding:681.vf91669a_32e45
+    - pipeline-stage-view:2.34
+    - blueocean:1.27.14
+
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+
+  serviceType: ClusterIP
+
+  # Expose via NodePort for Kind access
+  servicePort: 8080
+
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hostName: jenkins.local
+    annotations:
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+
+  # Additional env vars for credentials
+  additionalExistingSecrets:
+    - name: jenkins-secrets
+      keyName: GHCR_TOKEN
+    - name: jenkins-secrets
+      keyName: GITOPS_TOKEN
+
+agent:
+  enabled: true
+  namespace: jenkins
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+
+persistence:
+  enabled: true
+  size: 5Gi

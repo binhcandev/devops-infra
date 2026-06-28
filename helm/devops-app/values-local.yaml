@@ -1,0 +1,16 @@
+# Overrides for Kind local development
+# Use: helm upgrade --install devops-app ./helm/devops-app -f helm/devops-app/values-local.yaml
+
+image:
+  pullPolicy: Never
+
+ingress:
+  host: devops-app.local
+
+resources:
+  limits:
+    cpu: 250m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi

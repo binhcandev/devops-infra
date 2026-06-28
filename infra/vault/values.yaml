@@ -1,0 +1,37 @@
+# HashiCorp Vault Helm values - dev mode for local Kind cluster
+# Chart version: 0.28.x
+
+server:
+  dev:
+    # Dev mode: Vault starts initialized and unsealed automatically.
+    # Do NOT use dev mode in production — it stores secrets in memory only.
+    enabled: true
+
+    # Root token used to authenticate with Vault in dev mode.
+    # Must match VAULT_TOKEN in init.sh and Spring Boot application config.
+    devRootToken: "root"
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+  # Expose Vault on a stable service name within the cluster
+  service:
+    enabled: true
+    type: ClusterIP
+    port: 8200
+    targetPort: 8200
+
+injector:
+  # Vault Agent Injector disabled — the Spring Boot app uses Spring Cloud Vault
+  # to fetch secrets directly from Vault at startup instead of using sidecars.
+  enabled: false
+
+ui:
+  # Enable the Vault Web UI for easy inspection during development
+  enabled: true
+  serviceType: ClusterIP

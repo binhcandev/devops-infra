@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devops-learning
+  namespace: argocd
+  # Finalizer ensures ArgoCD cleans up managed resources when the Application is deleted
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/GITHUB_USERNAME/devops-learning-gitops
+    targetRevision: HEAD
+    path: apps/devops-app
+
+  destination:
+    # in-cluster means ArgoCD deploys to the same cluster it runs in
+    server: https://kubernetes.default.svc
+    namespace: devops-learning
+
+  syncPolicy:
+    automated:
+      # Remove resources from cluster when deleted from Git
+      prune: true
+      # Revert any manual changes made directly to the cluster
+      selfHeal: true
+    syncOptions:
+      # Automatically create the target namespace if it does not exist
+      - CreateNamespace=true

@@ -1,0 +1,65 @@
+# loki-stack values - minimal configuration for local Kind cluster
+# Chart version: 2.10.x
+
+loki:
+  enabled: true
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  config:
+    limits_config:
+      # Prevent Loki from being overwhelmed by high log ingestion in local dev
+      ingestion_rate_mb: 4
+      ingestion_burst_size_mb: 8
+      max_streams_per_user: 500
+      max_global_streams_per_user: 500
+
+    # Shorter retention for local environment to conserve disk
+    table_manager:
+      retention_deletes_enabled: true
+      retention_period: 48h
+
+# Grafana is already installed via kube-prometheus-stack; disable it here
+grafana:
+  enabled: false
+
+promtail:
+  enabled: true
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+  config:
+    snippets:
+      # Pipeline stages parse the JSON log format produced by the Spring Boot app.
+      # Log fields expected: timestamp, level, logger, message
+      pipelineStages:
+        - docker: {}
+        - json:
+            expressions:
+              timestamp: timestamp
+              level: level
+              logger: logger
+              message: message
+        - labels:
+            level:
+            logger:
+        - timestamp:
+            source: timestamp
+            format: RFC3339Nano
+            fallback_formats:
+              - RFC3339
+              - "2006-01-02T15:04:05.999Z"
+        - output:
+            source: message
