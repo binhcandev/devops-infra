@@ -54,11 +54,14 @@
             <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
 
-        <!-- Vault config via Spring Cloud -->
+        <!-- Vault: disabled — Spring Cloud 2025.0.0 not yet compatible with Spring Boot 4.1.0 -->
+        <!-- Re-enable when Spring Cloud releases a compatible version -->
+        <!--
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-vault-config</artifactId>
         </dependency>
+        -->
 
         <!-- JSON structured logging for Loki -->
         <dependency>
